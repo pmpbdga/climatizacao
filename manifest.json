@@ -1,0 +1,43 @@
+{
+  "name": "Sistema de Climatização - PMPB",
+  "short_name": "Climatização PMPB",
+  "description": "Sistema de Gerenciamento de Contratos de Climatização da Polícia Militar da Paraíba",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#120004",
+  "theme_color": "#2b0006",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "pt-BR",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nova Solicitação",
+      "short_name": "Nova Solicitação",
+      "description": "Criar uma nova solicitação de manutenção",
+      "url": "/",
+      "icons": [
+        {
+          "src": "https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}
+

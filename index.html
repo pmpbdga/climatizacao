@@ -1,25 +1,97 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Embedded Content</title>
+  <title>Climatização - PMPB</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Aplicar o mesmo fundo escuro do Apps Script */
+    :root {
+      --bg-1: #2b0006;  /* deep red */
+      --bg-2: #120004;  /* darker */
+    }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden; /* Hide scrollbars */
+      /* Aplicar o mesmo background do Apps Script */
+      background: radial-gradient(1200px 400px at 10% 20%, rgba(179,0,27,0.14), transparent 8%),
+                  radial-gradient(1000px 300px at 90% 80%, rgba(179,0,27,0.08), transparent 10%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    }
+    
+    /* Spinner de carregamento inicial */
+    #loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(1200px 400px at 10% 20%, rgba(179,0,27,0.14), transparent 8%),
+                  radial-gradient(1000px 300px at 90% 80%, rgba(179,0,27,0.08), transparent 10%),
+                  linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-left-color: #fff;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    iframe {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      background: transparent;
+    }
+  </style>
 </head>
 <body>
+  <!-- Overlay de carregamento inicial -->
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+  
   <iframe 
-    src="https://script.google.com/macros/s/AKfycbykkEDcJKA1p-7rdK6F25-6ZEGTCweNgjU3i71fRkxgvPdDnDHOmVEiz1Qv0JevWF93/exec"
-    width="100%"
-    height="100%"
-    allowfullscreen="true"
-    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none;">
+    id="app-iframe"
+    src="https://script.google.com/macros/s/AKfycbyX6oIgcvj1hMwnAnSEkzig2K7IEuGmCir1zh01nagiWg82a-C29wDpRL-q9FDhxhpI/exec"
+    onload="hideLoadingSpinner()">
   </iframe>
 
   <script>
-    window.onload = function() {
-      document.querySelector('iframe')
-        .requestFullscreen()
-        .catch((err) => {
-          console.error('Error attempting to enable full-screen mode:', err.message);
-        });
-    };
+    function hideLoadingSpinner() {
+      const loadingOverlay = document.getElementById('loading-overlay');
+      loadingOverlay.classList.add('hidden');
+      
+      // Remove o overlay após a transição
+      loadingOverlay.addEventListener('transitionend', function() {
+        loadingOverlay.style.display = 'none';
+      }, { once: true });
+    }
+    
+    // Fallback: esconder o spinner após 5 segundos mesmo se o iframe não carregar
+    setTimeout(hideLoadingSpinner, 5000);
   </script>
 </body>
 </html>
+

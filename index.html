@@ -1,9 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <title>Climatização - PMPB</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Climatização - PMPB</title>
+  <meta name="description" content="Sistema de Gerenciamento de Contratos de Climatização da Polícia Militar da Paraíba">
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#2b0006">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Climatização PMPB">
+  <meta name="msapplication-TileColor" content="#2b0006">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+  
+  <!-- Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Ícones para diferentes dispositivos -->
+  <link rel="icon" type="image/png" sizes="32x32" href="https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png">
+  <link rel="apple-touch-icon" href="https://djiyvwikgnkkpxrqnttf.supabase.co/storage/v1/object/public/pmpbdga/BRASAO-PMPB-1-removebg-preview.png">
+  
   <style>
     /* Aplicar o mesmo fundo escuro do Apps Script */
     :root {
@@ -34,10 +52,13 @@
                   radial-gradient(1000px 300px at 90% 80%, rgba(179,0,27,0.08), transparent 10%),
                   linear-gradient(135deg, var(--bg-1), var(--bg-2));
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 9999;
       transition: opacity 0.5s ease-out;
+      color: white;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
     }
     
     #loading-overlay.hidden {
@@ -52,10 +73,17 @@
       width: 50px;
       height: 50px;
       animation: spin 1s linear infinite;
+      margin-bottom: 20px;
     }
     
     @keyframes spin {
       to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      font-size: 16px;
+      font-weight: 400;
+      opacity: 0.8;
     }
     
     iframe {
@@ -64,13 +92,56 @@
       border: none;
       background: transparent;
     }
+    
+    /* Botão de instalação PWA */
+    #install-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(90deg, #e60023, #8b0000);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(179,0,27,0.4);
+      z-index: 1000;
+      display: none;
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    #install-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(179,0,27,0.6);
+    }
+    
+    #install-button.show {
+      display: block;
+    }
+    
+    /* Responsividade para o botão */
+    @media (max-width: 768px) {
+      #install-button {
+        bottom: 15px;
+        right: 15px;
+        padding: 10px 16px;
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body>
   <!-- Overlay de carregamento inicial -->
   <div id="loading-overlay">
     <div class="spinner"></div>
+    <div class="loading-text">Carregando Sistema de Climatização...</div>
   </div>
+  
+  <!-- Botão de instalação PWA -->
+  <button id="install-button">📱 Instalar App</button>
   
   <iframe 
     id="app-iframe"
@@ -79,6 +150,53 @@
   </iframe>
 
   <script>
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(function(registration) {
+            console.log('ServiceWorker registrado com sucesso: ', registration.scope);
+          }, function(err) {
+            console.log('ServiceWorker falhou ao registrar: ', err);
+          });
+      });
+    }
+    
+    // Variável para armazenar o evento de instalação
+    let deferredPrompt;
+    const installButton = document.getElementById('install-button');
+    
+    // Escutar o evento beforeinstallprompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Prevenir que o mini-infobar apareça no mobile
+      e.preventDefault();
+      // Armazenar o evento para que possa ser acionado depois
+      deferredPrompt = e;
+      // Mostrar o botão de instalação
+      installButton.classList.add('show');
+    });
+    
+    // Lidar com o clique no botão de instalação
+    installButton.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        // Mostrar o prompt de instalação
+        deferredPrompt.prompt();
+        // Aguardar a escolha do usuário
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log(`Usuário ${outcome} a instalação`);
+        // Limpar o deferredPrompt
+        deferredPrompt = null;
+        // Esconder o botão
+        installButton.classList.remove('show');
+      }
+    });
+    
+    // Escutar quando o app é instalado
+    window.addEventListener('appinstalled', (evt) => {
+      console.log('App foi instalado');
+      installButton.classList.remove('show');
+    });
+    
     function hideLoadingSpinner() {
       const loadingOverlay = document.getElementById('loading-overlay');
       loadingOverlay.classList.add('hidden');
@@ -91,6 +209,25 @@
     
     // Fallback: esconder o spinner após 5 segundos mesmo se o iframe não carregar
     setTimeout(hideLoadingSpinner, 5000);
+    
+    // Detectar se está rodando como PWA
+    function isPWA() {
+      return window.matchMedia('(display-mode: standalone)').matches || 
+             window.navigator.standalone === true;
+    }
+    
+    // Se estiver rodando como PWA, esconder o botão de instalação
+    if (isPWA()) {
+      installButton.style.display = 'none';
+    }
+    
+    // Adicionar meta tag para iOS quando instalado
+    if (isPWA()) {
+      const metaTag = document.createElement('meta');
+      metaTag.name = 'apple-mobile-web-app-status-bar-style';
+      metaTag.content = 'black-translucent';
+      document.getElementsByTagName('head')[0].appendChild(metaTag);
+    }
   </script>
 </body>
 </html>
